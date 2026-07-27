@@ -1,4 +1,4 @@
-import 'exceptions.dart';
+import '../exceptions/task_manager_exceptions.dart';
 import 'priority.dart';
 
 /// Interface implemented by every object that can be serialized to JSON.
@@ -69,9 +69,17 @@ abstract class Task implements JsonConvertible, Comparable<Task> {
   @override
   String toString() {
     final status = isCompleted ? 'x' : ' ';
-    final due = dueDate != null ? ' (echeance: ${dueDate!.toIso8601String().split('T').first})' : '';
+    final due = dueDate != null
+        ? ' (echeance: ${dueDate!.toIso8601String().split('T').first})'
+        : '';
     return '[$status] $id - $title [${priority.label}]$due';
   }
+
+  /// Verbose, field-by-field representation intended for logs and
+  /// debugging (as opposed to [toString], which is the CLI display format).
+  String toDebugString() =>
+      '$runtimeType(id: $id, title: "$title", priority: ${priority.name}, '
+      'dueDate: ${dueDate?.toIso8601String()}, isCompleted: $isCompleted)';
 }
 
 /// A regular task with no special behaviour.
@@ -91,7 +99,9 @@ class SimpleTask extends Task {
         id: json['id'] as String,
         title: json['title'] as String,
         priority: priorityFromString(json['priority'] as String),
-        dueDate: json['dueDate'] == null ? null : DateTime.parse(json['dueDate'] as String),
+        dueDate: json['dueDate'] == null
+            ? null
+            : DateTime.parse(json['dueDate'] as String),
         isCompleted: json['isCompleted'] as bool? ?? false,
       );
 }
@@ -126,8 +136,11 @@ class UrgentTask extends Task {
   factory UrgentTask.fromJson(Map<String, dynamic> json) => UrgentTask(
         id: json['id'] as String,
         title: json['title'] as String,
-        escalationContact: json['escalationContact'] as String? ?? 'non specifie',
-        dueDate: json['dueDate'] == null ? null : DateTime.parse(json['dueDate'] as String),
+        escalationContact:
+            json['escalationContact'] as String? ?? 'non specifie',
+        dueDate: json['dueDate'] == null
+            ? null
+            : DateTime.parse(json['dueDate'] as String),
         isCompleted: json['isCompleted'] as bool? ?? false,
       );
 

@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'exceptions.dart';
+import '../exceptions/task_manager_exceptions.dart';
+import '../models/task.dart';
 import 'repository.dart';
-import 'task.dart';
 
 /// JSON-file backed implementation of [Repository] for [Task] entities.
 class JsonTaskRepository implements Repository<Task> {
@@ -12,25 +12,45 @@ class JsonTaskRepository implements Repository<Task> {
   JsonTaskRepository(String path) : _file = File(path);
 
   Future<void> _ensureFile() async {
-    if (!await _file.exists()) {
+    if (await _file.exists()) return;
+    try {
       await _file.create(recursive: true);
       await _file.writeAsString('[]');
+    } on FileSystemException catch (e) {
+      throw StorageException(_describeFileSystemError('creer', e));
     }
   }
 
   @override
   Future<List<Task>> getAll() async {
     await _ensureFile();
+    String content;
     try {
-      final content = await _file.readAsString();
+      content = await _file.readAsString();
+    } on FileSystemException catch (e) {
+      throw StorageException(_describeFileSystemError('lire', e));
+    }
+    try {
       if (content.trim().isEmpty) return [];
       final decoded = jsonDecode(content) as List<dynamic>;
       return decoded
           .map((e) => Task.fromJson(e as Map<String, dynamic>))
           .toList();
     } on FormatException catch (e) {
-      throw StorageException('Fichier JSON illisible (${_file.path}): ${e.message}');
+      throw StorageException(
+          'Fichier JSON illisible (${_file.path}): ${e.message}');
     }
+  }
+
+  /// Turns a low-level [FileSystemException] into a message that
+  /// distinguishes permission issues from other I/O failures.
+  String _describeFileSystemError(String action, FileSystemException e) {
+    final isPermissionDenied =
+        e.osError?.errorCode == 13 || e.osError?.errorCode == 5;
+    if (isPermissionDenied) {
+      return 'Permission refusee pour $action le fichier ${_file.path}.';
+    }
+    return 'Impossible de $action le fichier ${_file.path}: ${e.osError?.message ?? e.message}';
   }
 
   Future<void> _saveAll(List<Task> tasks) async {
@@ -39,7 +59,7 @@ class JsonTaskRepository implements Repository<Task> {
     try {
       await _file.writeAsString(encoded);
     } on FileSystemException catch (e) {
-      throw StorageException('Impossible d\'ecrire dans ${_file.path}: ${e.message}');
+      throw StorageException(_describeFileSystemError('ecrire dans', e));
     }
   }
 

@@ -20,7 +20,8 @@ void main() {
     test('starts empty and persists an added task', () async {
       expect(await repository.getAll(), isEmpty);
 
-      final task = SimpleTask(id: 'r1', title: 'Ecrire les tests', priority: Priority.medium);
+      final task = SimpleTask(
+          id: 'r1', title: 'Ecrire les tests', priority: Priority.medium);
       await repository.add(task);
 
       final all = await repository.getAll();
@@ -29,20 +30,24 @@ void main() {
     });
 
     test('add throws InvalidTaskException on duplicate id', () async {
-      await repository.add(SimpleTask(id: 'dup', title: 'Une tache', priority: Priority.low));
+      await repository.add(
+          SimpleTask(id: 'dup', title: 'Une tache', priority: Priority.low));
 
       expect(
-        () => repository.add(SimpleTask(id: 'dup', title: 'Autre tache', priority: Priority.low)),
+        () => repository.add(SimpleTask(
+            id: 'dup', title: 'Autre tache', priority: Priority.low)),
         throwsA(isA<InvalidTaskException>()),
       );
     });
 
     test('remove throws TaskNotFoundException for an unknown id', () async {
-      expect(() => repository.remove('missing'), throwsA(isA<TaskNotFoundException>()));
+      expect(() => repository.remove('missing'),
+          throwsA(isA<TaskNotFoundException>()));
     });
 
     test('update persists changes and survives reload from disk', () async {
-      final task = SimpleTask(id: 'r2', title: 'A completer', priority: Priority.low);
+      final task =
+          SimpleTask(id: 'r2', title: 'A completer', priority: Priority.low);
       await repository.add(task);
 
       task.markCompleted();
@@ -55,7 +60,8 @@ void main() {
     });
 
     test('remove deletes the task from storage', () async {
-      await repository.add(SimpleTask(id: 'r3', title: 'A supprimer', priority: Priority.low));
+      await repository.add(
+          SimpleTask(id: 'r3', title: 'A supprimer', priority: Priority.low));
       await repository.remove('r3');
 
       expect(await repository.getById('r3'), isNull);

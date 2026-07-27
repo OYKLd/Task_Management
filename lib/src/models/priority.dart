@@ -1,4 +1,4 @@
-import 'exceptions.dart';
+import '../exceptions/task_manager_exceptions.dart';
 
 /// Priority level of a task. Order matters: index is used for sorting
 /// (high first).

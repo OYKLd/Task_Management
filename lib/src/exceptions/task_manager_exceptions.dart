@@ -24,7 +24,8 @@ class InvalidTaskException extends TaskManagerException {
 /// Thrown when a raw string cannot be converted into a valid [Priority].
 class InvalidPriorityException extends TaskManagerException {
   InvalidPriorityException(String value)
-      : super('Priorite invalide: "$value". Valeurs attendues: low, medium, high.');
+      : super(
+            'Priorite invalide: "$value". Valeurs attendues: low, medium, high.');
 }
 
 /// Thrown when the JSON storage file cannot be read or written.

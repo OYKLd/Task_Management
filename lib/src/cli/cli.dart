@@ -1,8 +1,8 @@
-import 'exceptions.dart';
+import '../exceptions/task_manager_exceptions.dart';
+import '../models/priority.dart';
+import '../models/task.dart';
+import '../repository/repository.dart';
 import 'id_generator.dart';
-import 'priority.dart';
-import 'repository.dart';
-import 'task.dart';
 
 const _helpText = '''
 Gestionnaire de taches - usage:
@@ -86,7 +86,8 @@ Future<void> runCli(
         await _handleDelete(rest, repository, output);
         break;
       default:
-        output('Commande inconnue: "$command". Tape "help" pour la liste des commandes.');
+        output(
+            'Commande inconnue: "$command". Tape "help" pour la liste des commandes.');
     }
   } on TaskManagerException catch (e) {
     output('Erreur: ${e.message}');
@@ -99,14 +100,17 @@ Future<void> _handleAdd(
   void Function(Object?) output,
 ) async {
   if (args.positional.isEmpty) {
-    throw InvalidTaskException('Le titre de la tache est requis: add "<titre>" [options]');
+    throw InvalidTaskException(
+        'Le titre de la tache est requis: add "<titre>" [options]');
   }
   final title = args.positional.join(' ');
   final isUrgent = args.flags.contains('urgent');
   final priority = args.options.containsKey('priority')
       ? priorityFromString(args.options['priority']!)
       : Priority.medium;
-  final dueDate = args.options.containsKey('due') ? DateTime.parse(args.options['due']!) : null;
+  final dueDate = args.options.containsKey('due')
+      ? DateTime.parse(args.options['due']!)
+      : null;
 
   final id = generateTaskId();
   final task = isUrgent

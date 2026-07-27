@@ -2,4 +2,3 @@
 .packages
 build/
 tasks.json
-pubspec.lock

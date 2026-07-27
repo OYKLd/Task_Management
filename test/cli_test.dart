@@ -21,7 +21,8 @@ void main() {
   });
 
   test('add then list then complete then delete works end to end', () async {
-    await runCli(['add', 'Faire les courses', '--priority=high'], repository, output: capture);
+    await runCli(['add', 'Faire les courses', '--priority=high'], repository,
+        output: capture);
     expect(lines.last, contains('Tache ajoutee'));
 
     final tasks = await repository.getAll();
@@ -41,7 +42,8 @@ void main() {
     expect(await repository.getById(id), isNull);
   });
 
-  test('complete on an unknown id reports an error instead of throwing', () async {
+  test('complete on an unknown id reports an error instead of throwing',
+      () async {
     await runCli(['complete', 'nope'], repository, output: capture);
     expect(lines.last, contains('Erreur'));
   });
